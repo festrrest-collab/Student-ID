@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusPass | Student ID and Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1b4b;--paper:#f1f2fd;--card:#fff;--gold:#ffb020;--teal:#0f9d8a;--coral:#e5484d;--violet:#5b4bdb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15}
+header{background:var(--ink);color:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:6px solid var(--gold)}
+main{max-width:1000px;margin:auto;padding:28px 16px}
+.box{background:var(--card);border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 10px 30px #1e1b4b18}
+.login{max-width:380px;margin:40px auto;border-top:10px solid var(--violet)}
+.login.admin{border-top-color:var(--gold)}
+input,select{width:100%;padding:12px;margin:6px 0;border:2px solid #dcdef5;border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button,.btn{font:700 14px 'DM Sans',sans-serif;border:0;border-radius:10px;padding:11px 18px;background:var(--violet);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.12)}
+.gold{background:var(--gold);color:var(--ink)}.teal{background:var(--teal)}.coral{background:var(--coral)}.ghost{background:#e6e7fb;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{border-radius:16px;padding:20px;color:#fff;background:var(--violet)}
+.stat b{display:block;font:800 36px 'Bricolage Grotesque',sans-serif}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e6e7fb}
+.id{max-width:330px;margin:0 auto 24px;border-radius:24px;overflow:hidden;background:var(--card);box-shadow:0 20px 45px #1e1b4b40;text-align:center}
+.id .top{background:linear-gradient(135deg,var(--ink),var(--violet));color:#fff;padding:14px 14px 55px}
+.slot{width:64px;height:12px;background:var(--paper);border-radius:9px;margin:0 auto 12px}
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--gold);border:5px solid #fff;margin:-48px auto 8px;display:grid;place-items:center;font:800 34px 'Bricolage Grotesque'}
+.id dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;padding:16px 24px}
+.id dt{color:#666a99}.id dd{font-weight:700;overflow-wrap:anywhere}
+.bars{height:34px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#fff 2px 4px,var(--ink) 4px 8px,#fff 8px 11px);margin:0 24px 20px}
+.meter{height:12px;background:#e6e7fb;border-radius:9px;overflow:hidden;margin:6px 0 16px}
+.meter i{display:block;height:100%}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:center;padding:36px;border-radius:28px;color:#fff;background:radial-gradient(circle at 85% 20%,#8b5cf6,transparent 45%),radial-gradient(circle at 10% 100%,#0f9d8a,transparent 45%),var(--ink)}
+.hero h1{font-size:clamp(36px,6vw,58px);margin-bottom:14px}
+.hero p{font-size:18px;color:#dcdcff;margin-bottom:22px}
+.hero svg{width:100%;max-width:380px;margin:auto;display:block}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+.roles{margin:22px 0}
+.role{text-decoration:none;color:var(--ink);padding:26px;border-radius:22px;background:#e3defd;border-bottom:7px solid var(--violet);transition:transform .2s}
+.role.a{background:#ffedc2;border-color:var(--gold)}
+.role:hover,.role:focus-visible{transform:translateY(-6px)}
+.role span{font-size:46px;display:block;margin-bottom:8px}
+.feature{text-align:center;margin:0}
+.feature span{font-size:34px}
+</style>
+</head>
+<body>
+<header>
+  <h2>🎓 CampusPass</h2>
+  <div id="nav"></div>
+</header>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== CHANGE THESE ===== */
+const ADMIN = { user: "admin", pass: "admin123" };
+const SUBJECTS = ["Maths", "Physics", "Computer Science", "English", "Chemistry"];
+
+/* ===== DATA ===== */
+const demo = {
+  students: [
+    { id: "STU001", name: "Aarav Sharma", pass: "1234", course: "BSc CS", year: "2nd Year", phone: "9000000001", email: "aarav@example.com" },
+    { id: "STU002", name: "Priya Patil", pass: "1234", course: "BSc IT", year: "1st Year", phone: "9000000002", email: "priya@example.com" }
+  ],
+  att: {}
+};
+let db = demo;
+try { db = JSON.parse(localStorage.getItem("campuspass")) || demo; } catch (e) {}
+const save = () => { try { localStorage.setItem("campuspass", JSON.stringify(db)); } catch (e) {} };
+
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem("cp_user")); } catch (e) {}
+const setSession = s => { session = s; try { sessionStorage.setItem("cp_user", JSON.stringify(s)); } catch (e) {} };
+
+/* ===== HELPERS ===== */
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => new Date().toLocaleDateString("en-CA");
+function toast(msg) {
+  $("toast").textContent = msg;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 2200);
+}
+function percent(id, subject) {
+  const list = (subject ? [subject] : SUBJECTS).flatMap(s => Object.values(db.att[id]?.[s] || {}));
+  const present = list.filter(v => v === "P").length;
+  return { present, total: list.length, pct: list.length ? Math.round(present * 100 / list.length) : 0 };
+}
+const color = p => p >= 75 ? "var(--teal)" : p >= 50 ? "var(--gold)" : "var(--coral)";
+
+/* ===== ROUTER: #admin and #student ===== */
+let tab = "students", editId = null;
+function render() {
+  const role = location.hash.slice(1);
+  $("nav").innerHTML = session && session.role === role ? `<button class="gold" onclick="logout()">Log out</button>` : "";
+  if (role !== "admin" && role !== "student") return home();
+  if (!session || session.role !== role) return loginPage(role);
+  if (role === "admin") return adminPage();
+  const s = db.students.find(x => x.id === session.id);
+  if (!s) return logout();
+  app.innerHTML = profile(s);
+}
+function home() {
+  app.innerHTML = `<section class="hero">
+    <div><h1>Your campus ID and attendance, in one place</h1>
+    <p>Check your classes, track every subject and stay above 75%.</p>
+    <a class="btn gold" href="#student">Open my student ID</a></div>
+    <svg class="float" viewBox="0 0 360 340" role="img" aria-label="Student ID card with attendance badge">
+      <path d="M130 0L170 70M230 0L190 70" stroke="#ffb020" stroke-width="14" fill="none"/>
+      <rect x="80" y="62" width="200" height="260" rx="22" fill="#fff"/>
+      <path d="M80 84q0-22 22-22h156q22 0 22 22v70H80z" fill="#5b4bdb"/>
+      <rect x="155" y="74" width="50" height="10" rx="5" fill="#1e1b4b"/>
+      <circle cx="180" cy="154" r="44" fill="#ffd9b0" stroke="#fff" stroke-width="6"/>
+      <path d="M142 144q6-44 44-36t33 36q-35 2-52-18q-6 14-25 18z" fill="#1e1b4b"/>
+      <circle cx="166" cy="156" r="4" fill="#1e1b4b"/><circle cx="194" cy="156" r="4" fill="#1e1b4b"/>
+      <path d="M166 172q14 12 28 0" stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="120" y="214" width="120" height="14" rx="7" fill="#1e1b4b"/>
+      <rect x="140" y="238" width="80" height="10" rx="5" fill="#c5c3ee"/>
+      <path d="M115 278v24M125 278v24M140 278v24M147 278v24M163 278v24M180 278v24M190 278v24M207 278v24M220 278v24M234 278v24M243 278v24" stroke="#1e1b4b" stroke-width="5"/>
+      <circle cx="285" cy="230" r="48" fill="#0f9d8a" stroke="#fff" stroke-width="6"/>
+      <path d="M264 230l15 15 29-31" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </section>
+  <div class="grid roles">
+    <a class="role" href="#student"><span>🧑‍🎓</span><h2>Student login</h2><p>See your ID card, profile and subject attendance.</p></a>
+    <a class="role a" href="#admin"><span>🧑‍💼</span><h2>Admin login</h2><p>Manage students and mark daily attendance.</p></a>
+  </div>
+  <div class="grid box">
+    <p class="feature"><span>🪪</span><br><b>Digital ID card</b></p>
+    <p class="feature"><span>📊</span><br><b>Subject-wise progress</b></p>
+    <p class="feature"><span>📅</span><br><b>Date-wise records</b></p>
+  </div>`;
+}
+function loginPage(role) {
+  app.innerHTML = `<div class="box login ${role}"><h1>${role === "admin" ? "Admin" : "Student"} login</h1>
+  <input id="u" placeholder="${role === "admin" ? "Username" : "Student ID (e.g. STU001)"}">
+  <input id="p" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')login('${role}')">
+  <button onclick="login('${role}')">Log in</button></div>`;
+}
+function login(role) {
+  const u = $("u").value.trim(), p = $("p").value;
+  if (role === "admin" && u === ADMIN.user && p === ADMIN.pass) setSession({ role });
+  else {
+    const s = role === "student" && db.students.find(x => x.id.toLowerCase() === u.toLowerCase() && x.pass === p);
+    if (!s) return toast("Wrong ID or password. Try again.");
+    setSession({ role, id: s.id });
+  }
+  render();
+}
+function logout() { setSession(null); render(); }
+
+/* ===== PROFILE (student view) ===== */
+function profile(s) {
+  const all = percent(s.id);
+  const history = SUBJECTS.flatMap(sub => Object.entries(db.att[s.id]?.[sub] || {}).map(([d, v]) => ({ d, sub, v })))
+    .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 20);
+  return `<div class="id"><div class="top"><div class="slot"></div><h3>CampusPass College</h3></div>
+    <div class="avatar">${esc(s.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase())}</div>
+    <h2>${esc(s.name)}</h2>
+    <dl><dt>ID</dt><dd>${esc(s.id)}</dd><dt>Course</dt><dd>${esc(s.course)}</dd><dt>Year</dt><dd>${esc(s.year)}</dd>
+    <dt>Phone</dt><dd>${esc(s.phone)}</dd><dt>Email</dt><dd>${esc(s.email)}</dd></dl><div class="bars"></div></div>
+  <div class="box"><h2>Overall attendance: <span style="color:${color(all.pct)}">${all.pct}%</span></h2>
+    <p>${all.present} of ${all.total} classes attended. ${all.total && all.pct < 75 ? "⚠️ Below the 75% target." : ""}</p></div>
+  <div class="box"><h2>Subject attendance</h2><br>${SUBJECTS.map(sub => {
+    const a = percent(s.id, sub);
+    return `<div class="row" style="justify-content:space-between"><b>${esc(sub)}</b><span>${a.present}/${a.total} (${a.pct}%)</span></div>
+    <div class="meter"><i style="width:${a.pct}%;background:${color(a.pct)}"></i></div>`;
+  }).join("")}</div>
+  <div class="box scroll"><h2>Recent classes</h2><table><tr><th>Date</th><th>Subject</th><th>Status</th></tr>
+    ${history.map(h => `<tr><td>${h.d}</td><td>${esc(h.sub)}</td><td style="color:${h.v === "P" ? "var(--teal)" : "var(--coral)"}"><b>${h.v === "P" ? "Present" : "Absent"}</b></td></tr>`).join("") || `<tr><td colspan="3">No attendance marked yet.</td></tr>`}</table></div>`;
+}
+
+/* ===== ADMIN ===== */
+function adminPage() {
+  const avg = db.students.length ? Math.round(db.students.reduce((t, s) => t + percent(s.id).pct, 0) / db.students.length) : 0;
+  app.innerHTML = `<div class="grid box">
+    <div class="stat"><b>${db.students.length}</b>Students</div>
+    <div class="stat" style="background:var(--teal)"><b>${SUBJECTS.length}</b>Subjects</div>
+    <div class="stat" style="background:var(--ink)"><b>${avg}%</b>Average attendance</div></div>
+  <div class="row" style="margin-bottom:16px">
+    <button class="${tab === "students" ? "" : "ghost"}" onclick="tab='students';render()">Students</button>
+    <button class="${tab === "attendance" ? "" : "ghost"}" onclick="tab='attendance';render()">Mark attendance</button></div>
+  <div id="panel"></div>`;
+  tab === "students" ? studentsPanel() : attendancePanel();
+}
+function studentsPanel() {
+  const e = db.students.find(s => s.id === editId) || {};
+  const fields = [["id", "Student ID"], ["name", "Full name"], ["pass", "Password"], ["course", "Course"], ["year", "Year"], ["phone", "Phone"], ["email", "Email"]];
+  $("panel").innerHTML = `<div class="box"><h2>${editId ? "Edit student" : "Add student"}</h2>
+    <div class="grid">${fields.map(([k, label]) => `<input id="f_${k}" placeholder="${label}" aria-label="${label}" value="${esc(e[k])}" ${k === "id" && editId ? "disabled" : ""}>`).join("")}</div><br>
+    <button class="teal" onclick="saveStudent()">Save student</button> <button class="ghost" onclick="editId=null;render()">Clear</button></div>
+  <div class="box scroll"><h2>All students</h2><table><tr><th>ID</th><th>Name</th><th>Course</th><th>Attendance</th><th>Actions</th></tr>
+    ${db.students.map((s, i) => `<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td style="color:${color(percent(s.id).pct)}"><b>${percent(s.id).pct}%</b></td>
+    <td class="row"><button onclick="view(${i})">View</button><button class="gold" onclick="edit(${i})">Edit</button><button class="coral" onclick="remove(${i},this)">Delete</button></td></tr>`).join("")}</table></div>`;
+}
+function saveStudent() {
+  const s = {};
+  ["id", "name", "pass", "course", "year", "phone", "email"].forEach(k => s[k] = $("f_" + k).value.trim());
+  if (!s.id || !s.name || !s.pass) return toast("Enter ID, name and password.");
+  const i = db.students.findIndex(x => x.id.toLowerCase() === s.id.toLowerCase());
+  if (i > -1 && !editId) return toast("That student ID already exists.");
+  i > -1 ? db.students[i] = s : db.students.push(s);
+  editId = null; save(); render(); toast("Student saved");
+}
+function edit(i) { editId = db.students[i].id; render(); scrollTo(0, 0); }
+function view(i) { app.innerHTML = `<button onclick="render()">Back to dashboard</button><br><br>` + profile(db.students[i]); }
+function remove(i, btn) {
+  if (btn.textContent !== "Confirm delete") return btn.textContent = "Confirm delete";
+  delete db.att[db.students[i].id];
+  db.students.splice(i, 1);
+  editId = null; save(); render(); toast("Student deleted");
+}
+function attendancePanel() {
+  $("panel").innerHTML = `<div class="box"><h2>Mark attendance</h2>
+    <div class="grid"><select id="sub" onchange="list()">${SUBJECTS.map(s => `<option>${esc(s)}</option>`).join("")}</select>
+    <input id="date" type="date" value="${today()}" onchange="list()"></div><div class="scroll" id="list"></div></div>`;
+  list();
+}
+function list() {
+  const sub = $("sub").value, d = $("date").value;
+  $("list").innerHTML = `<table>${db.students.map((s, i) => {
+    const v = db.att[s.id]?.[sub]?.[d];
+    return `<tr><td><b>${esc(s.name)}</b><br>${esc(s.id)}</td><td class="row">
+    <button class="${v === "P" ? "teal" : "ghost"}" onclick="mark(${i},'P')">Present</button>
+    <button class="${v === "A" ? "coral" : "ghost"}" onclick="mark(${i},'A')">Absent</button></td></tr>`;
+  }).join("")}</table>`;
+}
+function mark(i, v) {
+  const id = db.students[i].id, sub = $("sub").value, d = $("date").value;
+  if (!d) return toast("Choose a date first.");
+  ((db.att[id] ||= {})[sub] ||= {})[d] = v;
+  save(); list();
+}
+
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
